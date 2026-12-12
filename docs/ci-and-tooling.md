@@ -102,8 +102,9 @@ resulting deployment in a VM.
 Decision: never change the meaning of an existing tag; add names instead.
 
 - `spacium` - default (AMD/Intel, nouveau for old NVIDIA).
-- `spacium-nvidia-open` - documented name for the open kernel modules;
-  `spacium-nvidia` remains as an alias of the same image.
+- `spacium-nvidia` - documented name for modern Nvidia (open kernel modules,
+  Turing+); `spacium-nvidia-open` is a silent alias of the same image, kept
+  for Bazzite-name parity. Users should not need to know the distinction.
 - `spacium-legacy` - proprietary driver variant, built from the latest
   `bazzite-gnome-nvidia` base.
 - `spacium-nouveau` - kept as a silent compatibility alias of

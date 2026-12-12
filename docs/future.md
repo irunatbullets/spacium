@@ -138,8 +138,8 @@ Research steps:
 5. Decide whether `nvidia-prime`/`supergfxctl` is needed for the laptop.
 
 If it works, it is published as `spacium-legacy` (see C5 in
-`ci-and-tooling.md`): `spacium` is the default, `spacium-nvidia-open` (alias
-`spacium-nvidia`) covers Turing+, and `spacium-legacy` covers the proprietary
+`ci-and-tooling.md`): `spacium` is the default, `spacium-nvidia` (silent alias
+`spacium-nvidia-open`) covers Turing+, and `spacium-legacy` covers the proprietary
 driver for Maxwell/Pascal/Volta.
 
 ## Cross-cutting notes

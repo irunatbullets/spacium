@@ -13,7 +13,7 @@
 > [!NOTE]
 > I've recently switched from `quickshell` to Dux Labs' own `dux-qt-base`, which is more up-to-date. The only migration step that may be required is reapplying your desktop theme.
 
-This custom **Bazzite** image is based on `bazzite-gnome`, with variants for the Nvidia open driver and a legacy Nvidia driver.
+This custom **Bazzite** image is based on `bazzite-gnome`, with variants for modern Nvidia and legacy Nvidia.
 
 It includes **Dux Modular Shell (DMS)** and **niri**, along with the recommended extras for DMS.
 
@@ -33,10 +33,10 @@ Choose the image based on your GPU:
 sudo bootc switch ghcr.io/irunatbullets/spacium
 ```
 
-**Nvidia (open kernel modules, Turing and newer):**
+**Nvidia:**
 
 ```bash
-sudo bootc switch ghcr.io/irunatbullets/spacium-nvidia-open
+sudo bootc switch ghcr.io/irunatbullets/spacium-nvidia
 ```
 
 **Legacy Nvidia (proprietary driver, Maxwell/Pascal/Volta):**

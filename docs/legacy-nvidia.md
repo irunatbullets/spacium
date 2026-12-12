@@ -13,8 +13,8 @@ GTX 950M).
   In Bazzite's current naming this is the legacy NVIDIA image: Maxwell/Pascal/
   Volta with the NVIDIA LTS 580 driver. It is not the plain AMD/Intel
   `bazzite-gnome` kernel image.
-- Keeps `spacium-nvidia` as a published alias of `spacium-nvidia-open`
-  (the open kernel modules image).
+- Also publishes `spacium-nvidia-open` as a silent alias of `spacium-nvidia`
+  (same modern/open image), for Bazzite-name parity.
 - Renames the base digest key from `nouveau` to `legacy`.
 
 Final variant set:
@@ -22,7 +22,7 @@ Final variant set:
 | Image | Driver | Hardware |
 |---|---|---|
 | `spacium` | AMD/Intel (nouveau for old NVIDIA) | default |
-| `spacium-nvidia-open` (+ alias `spacium-nvidia`) | NVIDIA open kernel modules | Turing and newer |
+| `spacium-nvidia` (+ silent alias `spacium-nvidia-open`) | NVIDIA open kernel modules, documented simply as Nvidia | Turing and newer |
 | `spacium-legacy` (+ silent alias `spacium-nouveau`) | NVIDIA LTS 580 proprietary driver | Maxwell/Pascal/Volta (GTX 900/10 series, GTX 950M) |
 
 ## Why this base matches the goal
