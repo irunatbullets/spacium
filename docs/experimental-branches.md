@@ -10,7 +10,6 @@ get lost. Branch names are `experimental-<topic>` rather than
 | Branch | Purpose | Status |
 |---|---|---|
 | `experimental` | Integration branch. Pushes here build only `spacium-experimental`. | hub |
-| `experimental-one-image` | Squash Spacium's layers into one (`--squash`) - see `one-image.md` | review |
 | `experimental-branding` | Rebrand user-facing `os-release` fields while keeping machine IDs - see `branding.md` | review |
 | `experimental-gnome-free` | Strip GNOME and keep niri/DMS/portals - see `gnome-free.md` | review |
 | `experimental-legacy-nvidia` | Add the Maxwell-compatible `nvidia-legacy` variant - see `legacy-nvidia.md` | review |
