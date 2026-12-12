@@ -137,10 +137,10 @@ Research steps:
    GSP firmware is not available on Maxwell).
 5. Decide whether `nvidia-prime`/`supergfxctl` is needed for the laptop.
 
-If it works, this becomes the 4th variant, e.g. `spacium-nvidia-legacy`. This also
-forces a naming decision (see C5 in `ci-and-tooling.md`): `nvidia-open` for
-Turing+, `nvidia` for the legacy proprietary driver, `nouveau` for the free
-driver.
+If it works, it is published as `spacium-legacy` (see C5 in
+`ci-and-tooling.md`): `spacium` is the default, `spacium-nvidia` (silent alias
+`spacium-nvidia-open`) covers Turing+, and `spacium-legacy` covers the proprietary
+driver for Maxwell/Pascal/Volta.
 
 ## Cross-cutting notes
 

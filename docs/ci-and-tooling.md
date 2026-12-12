@@ -97,26 +97,21 @@ bootc switch --mutate-in-place --transport registry ghcr.io/irunatbullets/spaciu
 Also consider whether `--mutate-in-place` is what you want here; verify the
 resulting deployment in a VM.
 
-## C5 (Medium) - `nouveau` variant naming
+## C5 (Resolved on `experimental-legacy-nvidia`) - NVIDIA variant naming
 
-The matrix maps:
+Decision: never change the meaning of an existing tag; add names instead.
 
-```yaml
-- variant: "nouveau"
-  base_image: "ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"
-```
+- `spacium` - default (AMD/Intel, nouveau for old NVIDIA).
+- `spacium-nvidia` - documented name for modern Nvidia (open kernel modules,
+  Turing+); `spacium-nvidia-open` is a silent alias of the same image, kept
+  for Bazzite-name parity. Users should not need to know the distinction.
+- `spacium-legacy` - proprietary driver variant, built from the latest
+  `bazzite-gnome-nvidia` base.
+- `spacium-nouveau` - kept as a silent compatibility alias of
+  `spacium-legacy`, so existing installs keep updating. Despite the name it
+  contains the proprietary driver, not Nouveau.
 
-while `nvidia` maps to `bazzite-gnome-nvidia-open`. `bazzite-gnome-nvidia` has
-historically meant the proprietary NVIDIA driver, not Nouveau, and the README
-calls the variant "Legacy Nvidia / Nouveau". Please verify what that base currently
-is and align names:
-
-- If it is the proprietary driver: rename the variant to `nvidia` and
-  `nvidia-open` (or `nvidia-proprietary`), and update the README install commands.
-- If it really is Nouveau, the base image name is surprising and deserves a comment.
-
-The same naming is used in the digest-check job (`NOUVEAU=...bazzite-gnome-nvidia`),
-so keep those in sync.
+The digest key for the proprietary base is now `legacy` (was `nouveau`).
 
 ## J1 (Medium) - `spawn-vm` passes the wrong arguments
 

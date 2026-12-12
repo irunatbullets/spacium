@@ -13,7 +13,7 @@
 > [!NOTE]
 > I've recently switched from `quickshell` to Dux Labs' own `dux-qt-base`, which is more up-to-date. The only migration step that may be required is reapplying your desktop theme.
 
-This custom **Bazzite** image is based on `bazzite-gnome`, with variants for the Nvidia open driver and Nouveau.
+This custom **Bazzite** image is based on `bazzite-gnome`, with variants for modern Nvidia and legacy Nvidia.
 
 It includes **Dux Modular Shell (DMS)** and **niri**, along with the recommended extras for DMS.
 
@@ -39,11 +39,17 @@ sudo bootc switch ghcr.io/irunatbullets/spacium
 sudo bootc switch ghcr.io/irunatbullets/spacium-nvidia
 ```
 
-**Legacy Nvidia / Nouveau:**
+**Legacy Nvidia (proprietary driver, Maxwell/Pascal/Volta):**
 
 ```bash
-sudo bootc switch ghcr.io/irunatbullets/spacium-nouveau
+sudo bootc switch ghcr.io/irunatbullets/spacium-legacy
 ```
+
+> [!NOTE]
+> On Optimus laptops (Intel + NVIDIA), the Intel GPU drives the display.
+> To run a game or app on the NVIDIA GPU, prefix it with `spacium-offload`,
+> e.g. `spacium-offload steam`, or use `spacium-offload %command%` as the
+> Steam launch option for a game.
 
 ### Important note about Niri configuration
 
