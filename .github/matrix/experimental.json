@@ -1,0 +1,5 @@
+{
+  "include": [
+    { "variant": "experimental", "base_image": "ghcr.io/ublue-os/bazzite-gnome:stable" }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "include": [
+    { "variant": "",        "base_image": "ghcr.io/ublue-os/bazzite-gnome:stable" },
+    { "variant": "nvidia",  "base_image": "ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable" },
+    { "variant": "nouveau", "base_image": "ghcr.io/ublue-os/bazzite-gnome-nvidia:stable" }
+  ]
+}

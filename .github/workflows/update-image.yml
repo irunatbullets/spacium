@@ -44,28 +44,40 @@ jobs:
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
       - name: Select variants
         id: matrix
         run: |
-          STABLE='{"variant":"","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"},{"variant":"nvidia","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable"},{"variant":"nouveau","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"}'
-          EXPERIMENTAL='{"variant":"experimental","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"}'
-
-          # The experimental branch (and PRs to/from it) only ever builds the
-          # experimental image, so experimental changes can never publish a
-          # stable variant. Merging experimental into main is the promotion.
+          # Choose which images this run builds by picking a checked-in
+          # matrix file (.github/matrix/*.json) instead of embedding JSON
+          # strings in this workflow.
+          #
+          # - experimental branch (or a PR to/from it): build only
+          #   spacium-experimental, so experimental work can never publish
+          #   a stable image.
+          # - scheduled run on main: build the stable images, plus
+          #   spacium-experimental from the experimental branch (the ref
+          #   field below), so experimental does not drift behind new
+          #   Bazzite bases.
+          # - everything else: the stable images from stable.json.
           if [ "${{ github.ref_name }}" = "experimental" ] || \
              [ "${{ github.event.pull_request.head.ref }}" = "experimental" ] || \
              [ "${{ github.event.pull_request.base.ref }}" = "experimental" ]; then
-            MATRIX="{\"include\":[${EXPERIMENTAL}]}"
+            matrix=$(jq -c . .github/matrix/experimental.json)
           elif [ "${{ github.event_name }}" = "schedule" ]; then
-            # Scheduled runs rebuild the experimental image from its branch too,
-            # so it does not drift behind new Bazzite bases.
-            MATRIX="{\"include\":[${STABLE},{\"variant\":\"experimental\",\"base_image\":\"ghcr.io/ublue-os/bazzite-gnome:stable\",\"ref\":\"experimental\"}]}"
+            matrix=$(jq -cn \
+              --slurpfile stable .github/matrix/stable.json \
+              --slurpfile exp .github/matrix/experimental.json \
+              '{include: ($stable[0].include + [$exp[0].include[0] + {ref: "experimental"}])}')
           else
-            MATRIX="{\"include\":[${STABLE}]}"
+            matrix=$(jq -c . .github/matrix/stable.json)
           fi
 
-          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
+          # Fail here, not later, if the selected matrix is malformed.
+          jq -e '.include | length > 0' <<<"$matrix" >/dev/null
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
 
   check_base_images:
     name: Check for new base images
