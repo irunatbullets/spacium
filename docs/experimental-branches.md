@@ -77,11 +77,11 @@ git branch -d experimental-<topic>
 
 ## Current context
 
-- `experimental` was created from `maintenance`, because the experimental CI
-  logic lives there and is not on `main` yet.
-- Until `maintenance` is merged into `main`, scheduled runs use main's workflow,
-  so the automatic experimental rebuild on new Bazzite bases only works after
-  that merge.
+- `experimental` contains the maintenance/audit fixes (the former
+  `maintenance` branch, now deleted) plus the experimental CI logic.
+- Until `experimental` is merged into `main`, scheduled runs use main's
+  workflow, so the automatic experimental rebuild on new Bazzite bases only
+  works after that merge.
 - Feature branches do not trigger CI: the workflow only builds on
   `main`, `testing` and `experimental`.
 - Pushing `experimental` is what builds `spacium-experimental:latest`
