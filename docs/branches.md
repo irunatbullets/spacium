@@ -6,8 +6,8 @@ How CI decides what to build, and how the `experimental` image stays isolated.
 
 | Branch | Built images | Tag | Signed |
 |---|---|---|---|
-| `main` | `spacium`, `spacium-nvidia`, `spacium-nouveau` | `latest` (+ date) | yes |
-| `testing` | `spacium`, `spacium-nvidia`, `spacium-nouveau` | `testing` | no |
+| `main` | `spacium`, `spacium-nvidia-open` (alias `spacium-nvidia`), `spacium-legacy` (silent alias `spacium-nouveau`) | `latest` (+ date) | yes |
+| `testing` | `spacium`, `spacium-nvidia-open` (alias `spacium-nvidia`), `spacium-legacy` (silent alias `spacium-nouveau`) | `testing` | no |
 | `experimental` | `spacium-experimental` only | `latest` (+ date) | no |
 
 The `setup` job in `.github/workflows/update-image.yml` selects the matrix:
@@ -26,7 +26,7 @@ rebuild `spacium-experimental` from the `experimental` branch (matrix entry with
 images.
 
 The experimental image uses the standard `bazzite-gnome` base. Driver-specific
-experiments (NVIDIA/Nouveau) still need a manual build of that variant.
+experiments (NVIDIA open/legacy) still need a manual build of that variant.
 
 ## Promotion
 

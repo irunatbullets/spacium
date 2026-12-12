@@ -17,7 +17,7 @@ But the `Containerfile` only declares `BASE_IMAGE` and `IMAGE_TAG`, and the work
 only passes those two (`update-image.yml`, "Build Image" step). Buildah does not
 forward the runner's environment into the build, so every variant gets the defaults:
 
-- `image-name` = `spacium` (not `spacium-nvidia` / `spacium-nouveau`)
+- `image-name` = `spacium` (not `spacium-nvidia-open` / `spacium-legacy`)
 - `image-ref` = `ostree-image-signed:docker://ghcr.io/irunatbullets/spacium`
 - only `image-tag` differs
 
