@@ -47,6 +47,23 @@ If Bazzite ever drops the legacy image, the fallbacks would be to pin the last
 legacy base or build the 580 driver as a custom akmod. Until then, verification
 is still just booting it on the laptop and checking `nvidia-smi`.
 
+## PRIME offload (Optimus laptops)
+
+The iGPU drives the display under niri; the NVIDIA dGPU only wakes for apps
+launched through the wrapper. Do not force the dGPU globally — browsers and
+desktop apps would drain battery and run hot for no benefit.
+
+```bash
+spacium-offload glxinfo | grep "OpenGL renderer"   # expect NVIDIA GeForce GTX 950M
+spacium-offload <any-command>
+```
+
+Steam games (per-game launch options):
+
+```text
+spacium-offload %command%
+```
+
 ## To verify on the laptop
 
 ```bash
