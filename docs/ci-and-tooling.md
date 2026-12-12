@@ -46,15 +46,16 @@ Options:
 3. If you need to force a *scheduled* rebuild, inputs cannot help; use a
    repository variable checked by the schedule, or simply rebuild weekly (C2).
 
-## C2 (Medium) - Scheduled rebuilds miss COPR updates
+## C2 (Declined) - Scheduled rebuilds miss COPR updates
 
-The daily schedule only builds when one of the three base image digests changed.
-The packages installed from COPRs (`dms`, `dux-*`, `niri`, ...) can update without
-any base image change, so the image can go stale for a long time. Consider:
+Decision: no weekly rebuild. The image should only build when the repository
+changes or Bazzite publishes a new base; niri/DMS updates will be picked up on the
+next such build.
 
-- Rebuilding unconditionally on a weekly schedule (keep the daily digest check for
-  fast base updates), or
-- Tracking COPR package versions as well, which is more work.
+The trade-off: the daily schedule only builds when one of the three base image
+digests changed, so COPR-only updates (`dms`, `dux-*`, `niri`, ...) wait until the
+next repository change or Bazzite release. A weekly unconditional rebuild would
+fix that but is not wanted.
 
 ## C3 (High) - `disk_config/iso.toml` does not exist
 

@@ -6,9 +6,11 @@ most of the fixes.
 
 > **Status:** the `maintenance` branch addresses most of the items below.
 > S1 (greeter cache) and R4 (empty `dms/*.kdl` files) were reviewed and are
-> intentional. C5 (variant naming) is deferred to [future.md](future.md) because
-> renaming published image tags needs a decision. B3 is partially addressed by
-> recording installed package versions at build time.
+> intentional. B2, B4 and C2 were deliberately left as they are: the image should
+> follow DMS/niri/Bazzite updates and only rebuild when the repository changes or
+> Bazzite publishes a new base. C5 (variant naming) is deferred to
+> [future.md](future.md) because renaming published image tags needs a decision.
+> B3 is partially addressed by recording installed package versions at build time.
 
 ## Documents
 
@@ -64,3 +66,6 @@ most of the fixes.
 |---|---|
 | S1 | Greeter cache ownership: the greeter works as configured in practice, so this is only a debugging note if cache errors ever appear. |
 | R4 | The empty `dms/*.kdl` files are deliberate placeholders that prevent dotfile issues later. |
+| B2 | DMS config follows upstream: niri/DMS updates should flow into new builds, so the clone is not pinned. |
+| B4 | Base images stay on `:stable`; the digest file is only used to detect new Bazzite releases. |
+| C2 | No weekly rebuild: builds happen on repository changes or a new Bazzite base. |

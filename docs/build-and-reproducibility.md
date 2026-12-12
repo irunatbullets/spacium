@@ -47,7 +47,11 @@ Related: the registry/owner in `IMAGE_REF` is hard-coded to `irunatbullets`. If 
 repository is ever forked or renamed, the metadata points at the wrong image. Consider
 passing the full image ref as a build arg instead.
 
-## B2 (Medium) - Unpinned DMS clone at build time
+## B2 (Declined) - Unpinned DMS clone at build time
+
+Decision: kept unpinned on purpose so updates to DMS (and the Niri defaults it
+ships) flow into new builds. The `test -f` guard still fails the build loudly if
+the upstream layout changes.
 
 `Containerfile`:
 
@@ -60,7 +64,7 @@ Two builds on different days can produce different images, and a compromised or
 broken upstream `main` goes directly into the image. The `test -f` guard only catches
 a moved `niri.kdl`, not changed contents.
 
-Suggested fix - pin a commit and document how to bump it:
+If reproducibility is ever needed, pin a commit and document how to bump it:
 
 ```dockerfile
 ARG DMS_COMMIT=<sha>
@@ -68,11 +72,15 @@ RUN git clone https://github.com/AvengeMedia/DankMaterialShell.git /tmp/dms && \
     git -C /tmp/dms checkout "${DMS_COMMIT}" && ...
 ```
 
-Alternatively, vendor the `.kdl` files into `system_files/` and update them
-intentionally. The existing comment about failing loudly when DMS changes its layout
+The existing comment about failing loudly when DMS changes its layout
 is good - keep that behaviour.
 
-## B3 (Medium) - COPR repos and `-git` packages are unpinned
+## B3 (Accepted) - COPR repos and `-git` packages are unpinned
+
+Decision: intentionally unpinned, so niri/DMS/Dux updates flow into new builds.
+The maintenance branch records the exact installed versions in
+`/usr/share/spacium/package-versions.txt` at build time, which is enough to
+inspect what an existing image contains without blocking updates.
 
 `build.sh` enables three COPRs and installs from them:
 
@@ -89,45 +97,35 @@ dnf5 -y copr enable duxlabs/dux-repo
 ```
 
 `dux-calendar-git` (and potentially the others) can change at any time, so the same
-commit can build different images. Suggested options:
-
-- Pin the important packages (`name-version-release`) and bump them deliberately.
-- At minimum, record the resolved versions in the build log (`dnf5 repoquery --installed`)
-  so an image can be rebuilt.
-- Rebuild regularly anyway (see C2) so the image does not silently drift.
+commit can build different images. This is accepted as the price of tracking updates;
+if a specific package ever needs to be held back, pin just that package
+(`name-version-release`) rather than the whole set.
 
 Also note that `copr enable` writes repo files into the image and they are only
 disabled at the end of the script. That is fine for a successful build, but the
 build should fail closed anyway (`set -e` is active).
 
-## B4 (Medium) - Base digests are tracked but not used
+## B4 (Declined) - Base digests are tracked but not used
 
-`.github/bazzite-digests` stores the manifest digests of the three base images, but
-the workflow builds from the floating `:stable` tags:
+Decision: the base images stay on the floating `:stable` tags on purpose. The
+digest file is only a change detector so a new Bazzite release triggers a build.
+
+`.github/bazzite-digests` stores the manifest digests of the three base images,
+but the workflow builds from the floating `:stable` tags:
 
 ```yaml
 base_image: "ghcr.io/ublue-os/bazzite-gnome:stable"
 ```
 
-The digest file is only used to decide *when* to rebuild, so a build can pick up a
-different base than the one that triggered it, and local builds are never
-reproducible.
+The digest file is only used to decide *when* to rebuild. This is accepted: the
+build follows `:stable`, and local builds are not reproducible by design. If an
+exact rebuild is ever needed, use the digest from the file as `BASE_IMAGE`, e.g.
+`ghcr.io/ublue-os/bazzite-gnome@sha256:...`.
 
-Suggested fix - use the digest from the file as `BASE_IMAGE` in CI, e.g.
-`ghcr.io/ublue-os/bazzite-gnome@sha256:...`, keeping the tag in the digest-check job
-for update detection. This also makes it possible to rebuild an old image exactly.
+## B5 (Fixed) - `SHA_HEAD_SHORT` was dead
 
-## B5 (Low) - `SHA_HEAD_SHORT` is dead
-
-`Justfile` (`build` recipe) passes:
-
-```bash
-BUILD_ARGS+=("--build-arg" "SHA_HEAD_SHORT=$(git rev-parse --short HEAD)")
-```
-
-but the `Containerfile` never declares `ARG SHA_HEAD_SHORT`, so it is ignored.
-Either declare it and use it (for example in an OCI label or `image-info.json`), or
-drop it from the recipe.
+The maintenance branch removed the unused build arg from the `Justfile` `build`
+recipe; the `Containerfile` never declared it.
 
 ## What is already good
 

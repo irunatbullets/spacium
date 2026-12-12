@@ -11,8 +11,7 @@ on:
       - ".github/workflows/**"
 
   schedule:
-    - cron: '05 10 * * *'   # daily: rebuild only when a base image digest changed
-    - cron: '05 11 * * 0'   # weekly: unconditional rebuild to pick up COPR updates
+    - cron: '05 10 * * *'   # daily check: rebuild only when a base image digest changed
 
   push:
     branches: [main, testing, experimental]
@@ -54,9 +53,9 @@ jobs:
           if [ "${{ github.ref_name }}" = "experimental" ] || \
              [ "${{ github.event.pull_request.head.ref }}" = "experimental" ] || \
              [ "${{ github.event.pull_request.base.ref }}" = "experimental" ]; then
-            echo 'matrix={"include":[{"variant":"experimental","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable","digest_key":"standard"}]}' >> "$GITHUB_OUTPUT"
+            echo 'matrix={"include":[{"variant":"experimental","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"}]}' >> "$GITHUB_OUTPUT"
           else
-            echo 'matrix={"include":[{"variant":"","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable","digest_key":"standard"},{"variant":"nvidia","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable","digest_key":"nvidia"},{"variant":"nouveau","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable","digest_key":"nouveau"}]}' >> "$GITHUB_OUTPUT"
+            echo 'matrix={"include":[{"variant":"","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"},{"variant":"nvidia","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable"},{"variant":"nouveau","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"}]}' >> "$GITHUB_OUTPUT"
           fi
 
   check_base_images:
@@ -115,16 +114,8 @@ jobs:
     if: |
       always() &&
       (
-        github.event_name == 'push' ||
-        github.event_name == 'pull_request' ||
-        github.event_name == 'workflow_dispatch' ||
-        (
-          github.event_name == 'schedule' &&
-          (
-            github.event.schedule == '05 11 * * 0' ||
-            needs.check_base_images.outputs.changed == 'true'
-          )
-        )
+        github.event_name != 'schedule' ||
+        needs.check_base_images.outputs.changed == 'true'
       )
 
     runs-on: ubuntu-24.04
@@ -175,32 +166,6 @@ jobs:
             org.opencontainers.image.vendor=${{ github.repository_owner }}
             org.opencontainers.image.version=${{ env.DEFAULT_TAG }}.{{date 'YYYYMMDD'}}
 
-      - name: Resolve base image
-        id: base
-        env:
-          DIGEST_KEY: ${{ matrix.digest_key }}
-          BASE: ${{ matrix.base_image }}
-          NEW_STANDARD: ${{ needs.check_base_images.outputs.standard }}
-          NEW_NVIDIA: ${{ needs.check_base_images.outputs.nvidia }}
-          NEW_NOUVEAU: ${{ needs.check_base_images.outputs.nouveau }}
-        run: |
-          case "$DIGEST_KEY" in
-            standard) NEW="$NEW_STANDARD" ;;
-            nvidia) NEW="$NEW_NVIDIA" ;;
-            nouveau) NEW="$NEW_NOUVEAU" ;;
-          esac
-
-          # On push/PR the check job is skipped; fall back to the committed digest.
-          if [ -z "${NEW:-}" ]; then
-            NEW=$(grep "^${DIGEST_KEY}=" .github/bazzite-digests | cut -d= -f2 || true)
-          fi
-
-          if [ -n "${NEW:-}" ]; then
-            BASE="${BASE}@${NEW}"
-          fi
-
-          echo "image=${BASE}" >> "$GITHUB_OUTPUT"
-
       - name: Build Image
         id: build
         uses: redhat-actions/buildah-build@v3
@@ -210,7 +175,7 @@ jobs:
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
           build-args: |
-            BASE_IMAGE=${{ steps.base.outputs.image }}
+            BASE_IMAGE=${{ matrix.base_image }}
             IMAGE_NAME=${{ env.IMAGE_NAME }}
             IMAGE_VARIANT=${{ matrix.variant }}
             IMAGE_REGISTRY=${{ env.IMAGE_REGISTRY }}
