@@ -45,6 +45,12 @@ sudo bootc switch ghcr.io/irunatbullets/spacium-nvidia
 sudo bootc switch ghcr.io/irunatbullets/spacium-legacy
 ```
 
+> [!NOTE]
+> On Optimus laptops (Intel + NVIDIA), the Intel GPU drives the display.
+> To run a game or app on the NVIDIA GPU, prefix it with `spacium-offload`,
+> e.g. `spacium-offload steam`, or use `spacium-offload %command%` as the
+> Steam launch option for a game.
+
 ### Important note about Niri configuration
 
 After switching to this image, the login process will back up any existing Niri configuration and replace it with the standard DMS Niri configuration.
