@@ -23,6 +23,7 @@ most of the fixes.
 | [future.md](future.md) | Longer-term goals: single-layer feel, branding, GNOME-free variant, legacy NVIDIA variant |
 | [branches.md](branches.md) | Branch/image model (`main`, `testing`, `experimental`) and base image pull sharing |
 | [experimental-branches.md](experimental-branches.md) | Map of the experimental review branches and the git commands to inspect them |
+| [journal.md](journal.md) | Dated session journal for resuming work with full context |
 
 ## Priority summary
 
