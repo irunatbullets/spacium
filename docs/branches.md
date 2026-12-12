@@ -20,6 +20,11 @@ This means experimental changes can never publish a stable image: the only image
 built from the experimental branch is `spacium-experimental`. Pull requests do
 not push images at all.
 
+Scheduled runs happen on `main`, but when a new Bazzite base is detected they also
+rebuild `spacium-experimental` from the `experimental` branch (matrix entry with
+`ref: experimental`), so the experimental image does not drift behind the stable
+images.
+
 The experimental image uses the standard `bazzite-gnome` base. Driver-specific
 experiments (NVIDIA/Nouveau) still need a manual build of that variant.
 

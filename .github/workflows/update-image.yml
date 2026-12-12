@@ -47,16 +47,25 @@ jobs:
       - name: Select variants
         id: matrix
         run: |
+          STABLE='{"variant":"","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"},{"variant":"nvidia","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable"},{"variant":"nouveau","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"}'
+          EXPERIMENTAL='{"variant":"experimental","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"}'
+
           # The experimental branch (and PRs to/from it) only ever builds the
           # experimental image, so experimental changes can never publish a
           # stable variant. Merging experimental into main is the promotion.
           if [ "${{ github.ref_name }}" = "experimental" ] || \
              [ "${{ github.event.pull_request.head.ref }}" = "experimental" ] || \
              [ "${{ github.event.pull_request.base.ref }}" = "experimental" ]; then
-            echo 'matrix={"include":[{"variant":"experimental","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"}]}' >> "$GITHUB_OUTPUT"
+            MATRIX="{\"include\":[${EXPERIMENTAL}]}"
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            # Scheduled runs rebuild the experimental image from its branch too,
+            # so it does not drift behind new Bazzite bases.
+            MATRIX="{\"include\":[${STABLE},{\"variant\":\"experimental\",\"base_image\":\"ghcr.io/ublue-os/bazzite-gnome:stable\",\"ref\":\"experimental\"}]}"
           else
-            echo 'matrix={"include":[{"variant":"","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"},{"variant":"nvidia","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable"},{"variant":"nouveau","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"}]}' >> "$GITHUB_OUTPUT"
+            MATRIX="{\"include\":[${STABLE}]}"
           fi
+
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
 
   check_base_images:
     name: Check for new base images
@@ -133,6 +142,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.ref || github.ref }}
 
       - name: Prepare environment
         run: |
@@ -202,13 +213,13 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install Cosign
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && matrix.variant != 'experimental'
         uses: sigstore/cosign-installer@v4.1.3
         with:
           cosign-release: v2.6.3
 
       - name: Sign container image
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && matrix.variant != 'experimental'
         run: |
           IMAGE_FULL="${IMAGE_REGISTRY}/${IMAGE_NAME}${VARIANT}"
 
