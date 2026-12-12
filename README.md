@@ -45,13 +45,6 @@ sudo bootc switch ghcr.io/irunatbullets/spacium-nvidia-open
 sudo bootc switch ghcr.io/irunatbullets/spacium-legacy
 ```
 
-> [!NOTE]
-> `spacium-nvidia` is kept as an alias for `spacium-nvidia-open`.
->
-> `spacium-nouveau` is retired. Despite the name it contained the proprietary
-> driver, not Nouveau. Switch to `spacium-nvidia-open` for the open modules or
-> `spacium-legacy` for the proprietary driver.
-
 ### Important note about Niri configuration
 
 After switching to this image, the login process will back up any existing Niri configuration and replace it with the standard DMS Niri configuration.

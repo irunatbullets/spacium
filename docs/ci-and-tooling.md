@@ -106,8 +106,9 @@ Decision: never change the meaning of an existing tag; add names instead.
   `spacium-nvidia` remains as an alias of the same image.
 - `spacium-legacy` - proprietary driver variant, built from the latest
   `bazzite-gnome-nvidia` base.
-- `spacium-nouveau` - retired. Despite the name it contained the proprietary
-  driver, not Nouveau.
+- `spacium-nouveau` - kept as a silent compatibility alias of
+  `spacium-legacy`, so existing installs keep updating. Despite the name it
+  contains the proprietary driver, not Nouveau.
 
 The digest key for the proprietary base is now `legacy` (was `nouveau`).
 

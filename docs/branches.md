@@ -6,8 +6,8 @@ How CI decides what to build, and how the `experimental` image stays isolated.
 
 | Branch | Built images | Tag | Signed |
 |---|---|---|---|
-| `main` | `spacium`, `spacium-nvidia-open` (alias `spacium-nvidia`), `spacium-legacy` | `latest` (+ date) | yes |
-| `testing` | `spacium`, `spacium-nvidia-open` (alias `spacium-nvidia`), `spacium-legacy` | `testing` | no |
+| `main` | `spacium`, `spacium-nvidia-open` (alias `spacium-nvidia`), `spacium-legacy` (silent alias `spacium-nouveau`) | `latest` (+ date) | yes |
+| `testing` | `spacium`, `spacium-nvidia-open` (alias `spacium-nvidia`), `spacium-legacy` (silent alias `spacium-nouveau`) | `testing` | no |
 | `experimental` | `spacium-experimental` only | `latest` (+ date) | no |
 
 The `setup` job in `.github/workflows/update-image.yml` selects the matrix:

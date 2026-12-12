@@ -5,8 +5,8 @@ GTX 950M, built from the latest Bazzite base.
 
 ## What this branch does
 
-- Removes the `nouveau` variant (it actually contained the proprietary driver -
-  the name was wrong, and it is retired).
+- Keeps `spacium-nouveau` as a silent compatibility alias of `spacium-legacy`
+  (same proprietary image), so existing installs keep updating.
 - Adds `spacium-legacy`, built from `ghcr.io/ublue-os/bazzite-gnome-nvidia:stable`
   (the latest proprietary Bazzite base).
 - Keeps `spacium-nvidia` as a published alias of `spacium-nvidia-open`
@@ -19,7 +19,7 @@ Final variant set:
 |---|---|---|
 | `spacium` | AMD/Intel (nouveau for old NVIDIA) | default |
 | `spacium-nvidia-open` (+ alias `spacium-nvidia`) | NVIDIA open kernel modules | Turing and newer |
-| `spacium-legacy` | NVIDIA proprietary driver | Maxwell/Pascal/Volta (GTX 950M) |
+| `spacium-legacy` (+ silent alias `spacium-nouveau`) | NVIDIA proprietary driver | Maxwell/Pascal/Volta (GTX 950M) |
 
 ## How hard is "legacy on latest Bazzite"?
 
