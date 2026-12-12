@@ -47,7 +47,7 @@ jobs:
       - name: Select variants
         id: matrix
         run: |
-          STABLE='{"variant":"","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"},{"variant":"nvidia","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable"},{"variant":"nouveau","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"},{"variant":"nvidia-legacy","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"}'
+          STABLE='{"variant":"","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"},{"variant":"nvidia","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable"},{"variant":"legacy","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"}'
           EXPERIMENTAL='{"variant":"experimental","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"}'
 
           # The experimental branch (and PRs to/from it) only ever builds the
@@ -79,7 +79,7 @@ jobs:
       changed: ${{ steps.check.outputs.changed }}
       standard: ${{ steps.check.outputs.standard }}
       nvidia: ${{ steps.check.outputs.nvidia }}
-      nouveau: ${{ steps.check.outputs.nouveau }}
+      legacy: ${{ steps.check.outputs.legacy }}
 
     steps:
       - name: Checkout
@@ -97,15 +97,15 @@ jobs:
 
           STANDARD=$(skopeo inspect docker://ghcr.io/ublue-os/bazzite-gnome:stable | jq -r .Digest)
           NVIDIA=$(skopeo inspect docker://ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable | jq -r .Digest)
-          NOUVEAU=$(skopeo inspect docker://ghcr.io/ublue-os/bazzite-gnome-nvidia:stable | jq -r .Digest)
+          LEGACY=$(skopeo inspect docker://ghcr.io/ublue-os/bazzite-gnome-nvidia:stable | jq -r .Digest)
 
           OLD_STANDARD=$(grep '^standard=' .github/bazzite-digests | cut -d= -f2)
           OLD_NVIDIA=$(grep '^nvidia=' .github/bazzite-digests | cut -d= -f2)
-          OLD_NOUVEAU=$(grep '^nouveau=' .github/bazzite-digests | cut -d= -f2)
+          OLD_LEGACY=$(grep '^legacy=' .github/bazzite-digests | cut -d= -f2)
 
           if [ "$STANDARD" != "$OLD_STANDARD" ] || \
              [ "$NVIDIA" != "$OLD_NVIDIA" ] || \
-             [ "$NOUVEAU" != "$OLD_NOUVEAU" ]; then
+             [ "$LEGACY" != "$OLD_LEGACY" ]; then
               echo "changed=true" >> "$GITHUB_OUTPUT"
           else
               echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -113,7 +113,7 @@ jobs:
 
           echo "standard=$STANDARD" >> "$GITHUB_OUTPUT"
           echo "nvidia=$NVIDIA" >> "$GITHUB_OUTPUT"
-          echo "nouveau=$NOUVEAU" >> "$GITHUB_OUTPUT"
+          echo "legacy=$LEGACY" >> "$GITHUB_OUTPUT"
 
   build_push:
     name: Build and push image
@@ -212,6 +212,25 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Alias spacium-nvidia to spacium-nvidia-open
+        if: matrix.variant == 'nvidia' && github.event_name != 'pull_request'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y skopeo
+
+          while IFS= read -r ref; do
+            [ -z "$ref" ] && continue
+
+            alias_ref="${ref/\/spacium-nvidia:/\/spacium-nvidia-open:}"
+            if [ "$alias_ref" = "$ref" ]; then
+              echo "Skipping unexpected tag: $ref"
+              continue
+            fi
+
+            echo "Aliasing $ref -> $alias_ref"
+            skopeo copy --all "docker://${ref}" "docker://${alias_ref}"
+          done <<< "${{ steps.metadata.outputs.tags }}"
+
       - name: Install Cosign
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && matrix.variant != 'experimental'
         uses: sigstore/cosign-installer@v4.1.4
@@ -258,10 +277,10 @@ jobs:
 
       - name: Save new digests
         run: |
-          printf "standard=%s\nnvidia=%s\nnouveau=%s\n" \
+          printf "standard=%s\nnvidia=%s\nlegacy=%s\n" \
             "${{ needs.check_base_images.outputs.standard }}" \
             "${{ needs.check_base_images.outputs.nvidia }}" \
-            "${{ needs.check_base_images.outputs.nouveau }}" \
+            "${{ needs.check_base_images.outputs.legacy }}" \
             > .github/bazzite-digests
 
           git config user.name github-actions
