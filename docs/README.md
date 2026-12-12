@@ -22,6 +22,7 @@ most of the fixes.
 | [repo-hygiene.md](repo-hygiene.md) | `.gitignore`, README, ArtifactHub metadata, update bots |
 | [future.md](future.md) | Longer-term goals: single-layer feel, branding, GNOME-free variant, legacy NVIDIA variant |
 | [branches.md](branches.md) | Branch/image model (`main`, `testing`, `experimental`) and base image pull sharing |
+| [experimental-branches.md](experimental-branches.md) | Map of the experimental review branches and the git commands to inspect them |
 
 ## Priority summary
 
