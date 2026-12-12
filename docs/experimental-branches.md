@@ -12,7 +12,7 @@ get lost. Branch names are `experimental-<topic>` rather than
 | `experimental` | Integration branch. Pushes here build only `spacium-experimental`. | hub |
 | `experimental-branding` | Rebrand user-facing `os-release` fields while keeping machine IDs - see `branding.md` | review |
 | `experimental-gnome-free` | Strip GNOME and keep niri/DMS/portals - see `gnome-free.md` | review |
-| `experimental-legacy-nvidia` | Add the Maxwell-compatible `nvidia-legacy` variant - see `legacy-nvidia.md` | review |
+| `experimental-legacy-nvidia` | Add the `spacium-legacy` variant (silent `spacium-nouveau` alias) - see `legacy-nvidia.md` | review |
 
 Each feature branch was created with:
 
@@ -78,9 +78,8 @@ git branch -d experimental-<topic>
 
 - `experimental` contains the maintenance/audit fixes (the former
   `maintenance` branch, now deleted) plus the experimental CI logic.
-- Until `experimental` is merged into `main`, scheduled runs use main's
-  workflow, so the automatic experimental rebuild on new Bazzite bases only
-  works after that merge.
+- `experimental` has been merged into `main`, so scheduled runs on `main`
+  already contain the experimental rebuild logic.
 - Feature branches do not trigger CI: the workflow only builds on
   `main`, `testing` and `experimental`.
 - Pushing `experimental` is what builds `spacium-experimental:latest`

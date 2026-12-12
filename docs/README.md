@@ -1,10 +1,10 @@
 # Spacium improvement notes
 
 An audit of the Spacium bootc image repository (based on `bazzite-gnome`).
-The original audit was written against `main`; the `maintenance` branch applies
-most of the fixes.
+The original audit was written against `main`; the fixes have since landed on
+`main`/`experimental` (the former `maintenance` branch was merged and deleted).
 
-> **Status:** the `maintenance` branch addresses most of the items below.
+> **Status:** most items below are fixed on `main`/`experimental`.
 > S1 (greeter cache) and R4 (empty `dms/*.kdl` files) were reviewed and are
 > intentional. B2, B4 and C2 were deliberately left as they are: the image should
 > follow DMS/niri/Bazzite updates and only rebuild when the repository changes or
