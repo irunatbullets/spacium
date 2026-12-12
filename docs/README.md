@@ -19,6 +19,7 @@ most of the fixes.
 | [ci-and-tooling.md](ci-and-tooling.md) | GitHub Actions workflow, `Justfile`, `disk_config/` |
 | [repo-hygiene.md](repo-hygiene.md) | `.gitignore`, README, ArtifactHub metadata, update bots |
 | [future.md](future.md) | Longer-term goals: single-layer feel, branding, GNOME-free variant, legacy NVIDIA variant |
+| [branches.md](branches.md) | Branch/image model (`main`, `testing`, `experimental`) and base image pull sharing |
 
 ## Priority summary
 

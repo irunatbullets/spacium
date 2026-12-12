@@ -3,7 +3,7 @@ name: Update image
 
 on:
   pull_request:
-    branches: [main, testing]
+    branches: [main, testing, experimental]
     paths-ignore:
       - "**/README.md"
       - "assets/**"
@@ -15,7 +15,7 @@ on:
     - cron: '05 11 * * 0'   # weekly: unconditional rebuild to pick up COPR updates
 
   push:
-    branches: [main, testing]
+    branches: [main, testing, experimental]
     paths-ignore:
       - "**/README.md"
       - "assets/**"
@@ -30,7 +30,7 @@ env:
   IMAGE_LOGO_URL: "https://avatars.githubusercontent.com/u/120078124?s=200&v=4"
   IMAGE_NAME: "${{ github.event.repository.name }}"
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"
-  DEFAULT_TAG: ${{ github.ref_name == 'main' && 'latest' || 'testing' }}
+  DEFAULT_TAG: ${{ (github.ref_name == 'main' || github.ref_name == 'experimental') && 'latest' || 'testing' }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -38,6 +38,26 @@ concurrency:
 
 
 jobs:
+
+  setup:
+    name: Determine build matrix
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Select variants
+        id: matrix
+        run: |
+          # The experimental branch (and PRs to/from it) only ever builds the
+          # experimental image, so experimental changes can never publish a
+          # stable variant. Merging experimental into main is the promotion.
+          if [ "${{ github.ref_name }}" = "experimental" ] || \
+             [ "${{ github.event.pull_request.head.ref }}" = "experimental" ] || \
+             [ "${{ github.event.pull_request.base.ref }}" = "experimental" ]; then
+            echo 'matrix={"include":[{"variant":"experimental","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable","digest_key":"standard"}]}' >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix={"include":[{"variant":"","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable","digest_key":"standard"},{"variant":"nvidia","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable","digest_key":"nvidia"},{"variant":"nouveau","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable","digest_key":"nouveau"}]}' >> "$GITHUB_OUTPUT"
+          fi
 
   check_base_images:
     name: Check for new base images
@@ -90,7 +110,7 @@ jobs:
   build_push:
     name: Build and push image
 
-    needs: check_base_images
+    needs: [check_base_images, setup]
 
     if: |
       always() &&
@@ -112,19 +132,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 1
-      matrix:
-        include:
-          - variant: ""
-            base_image: "ghcr.io/ublue-os/bazzite-gnome:stable"
-            digest_key: standard
-
-          - variant: "nvidia"
-            base_image: "ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable"
-            digest_key: nvidia
-
-          - variant: "nouveau"
-            base_image: "ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"
-            digest_key: nouveau
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     permissions:
       contents: read
