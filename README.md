@@ -51,6 +51,18 @@ After switching to this image, the login process will back up any existing Niri 
 
 Updates will not trigger this event again.
 
+### Verifying the image
+
+Images published from the default branch are signed with Cosign. The public key is
+[`cosign.pub`](cosign.pub) and is also installed in the image at
+`/etc/pki/containers/spacium.pub`:
+
+```bash
+cosign verify --key cosign.pub ghcr.io/irunatbullets/spacium:latest
+```
+
+Images built from the `testing` branch are not signed.
+
 ## Additional applications
 
 A few applications included in Spacium:
@@ -201,6 +213,20 @@ You need to add yourself to the `input` group and then reboot:
 ujust add-user-to-input-group
 ```
 
+## Building
+
+Requires `podman`, `just`, and rootful `podman` access for the bootc-image-builder
+VM/ISO recipes.
+
+```bash
+just build          # container image
+just build-qcow2    # bootable VM image (qcow2)
+just run-vm-qcow2   # boot the VM
+just build-iso      # installer ISO (disk_config/iso.toml)
+```
+
+Maintenance notes and known issues live in [docs/README.md](docs/README.md).
+
 ## Credits
 
 - [Bazzite](https://bazzite.gg/)
@@ -210,7 +236,7 @@ ujust add-user-to-input-group
 - [Tsuburaya Productions](https://tsuburaya-prod.com/) – Ultraman, the inspiration behind the name of this image.
 - [FZゴンタかな](https://zone108.main.jp/s/jp-005gontakana.php)
 
-FZゴンタかな is licensed under the [SIL Open Font License, Version 1.1](https://github.com/irunatbullets/spacium/blob/5ce3fb4974ead6809fc2b79f841c56f48572e577/assets/licenses/FZ%E3%82%B3%E3%82%99%E3%83%B3%E3%82%BF%E3%81%8B%E3%81%AA-OFL-1.1.md).
+FZゴンタかな is licensed under the [SIL Open Font License, Version 1.1](assets/licenses/FZゴンタかな-OFL-1.1.md).
 
 ## Legal notice
 
