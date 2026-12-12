@@ -8,9 +8,26 @@ The original audit was written against `main`; the fixes have since landed on
 > S1 (greeter cache) and R4 (empty `dms/*.kdl` files) were reviewed and are
 > intentional. B2, B4 and C2 were deliberately left as they are: the image should
 > follow DMS/niri/Bazzite updates and only rebuild when the repository changes or
-> Bazzite publishes a new base. C5 (variant naming) is deferred to
-> [future.md](future.md) because renaming published image tags needs a decision.
+> Bazzite publishes a new base. C5 (variant naming) is decided on
+> `testing`/`experimental-legacy-nvidia` (see Current state) and pending
+> promotion to `main`.
 > B3 is partially addressed by recording installed package versions at build time.
+
+## Current state
+
+- `main` and `experimental` are in sync; the audit fixes and the checked-in
+  CI matrix files (`.github/matrix/*.json`) are the current baseline.
+- Published from `main` today: `spacium`, `spacium-nvidia` (open modules),
+  `spacium-nouveau` (proprietary base, despite the name).
+- Intended next promotion (`testing` / `experimental-legacy-nvidia`):
+  `spacium`, `spacium-nvidia-open` (alias `spacium-nvidia`), `spacium-legacy`
+  (silent alias `spacium-nouveau`).
+- Review branches (`experimental-branding`, `experimental-gnome-free`,
+  `experimental-legacy-nvidia`) are rebased onto `experimental`. Their
+  topic docs (`branding.md`, `gnome-free.md`, `legacy-nvidia.md`) live on
+  those branches until promotion — that is expected, not drift.
+- [journal.md](journal.md) is a dated history snapshot. Trust this section
+  and `branches.md` for current state, not the journal's hashes.
 
 ## Documents
 
