@@ -5,3 +5,6 @@ Description=Various vanilla configurations for Spacium
 Type=oneshot
 ExecStart=/usr/local/libexec/spacium
 
+[Install]
+WantedBy=graphical-session.target
+

@@ -4,6 +4,7 @@ set -ouex pipefail
 IMAGE_NAME="${IMAGE_NAME:-spacium}"
 IMAGE_VARIANT="${IMAGE_VARIANT:-}"
 IMAGE_TAG="${IMAGE_TAG:-latest}"
+IMAGE_REGISTRY="${IMAGE_REGISTRY:-ghcr.io/irunatbullets}"
 
 if [ -z "$IMAGE_VARIANT" ]; then
   FULL_NAME="$IMAGE_NAME"
@@ -11,7 +12,7 @@ else
   FULL_NAME="${IMAGE_NAME}-${IMAGE_VARIANT}"
 fi
 
-IMAGE_REF="ostree-image-signed:docker://ghcr.io/irunatbullets/${FULL_NAME}"
+IMAGE_REF="ostree-image-signed:docker://${IMAGE_REGISTRY}/${FULL_NAME}"
 
 dnf5 -y copr enable irunatbullets/spacium-extras
 dnf5 -y copr enable duxlabs/dms
@@ -42,6 +43,13 @@ dnf5 -y install \
     wl-clipboard \
     xwayland-satellite
 
+# Record the exact package versions baked into the image. COPR packages are not
+# pinned at install time, so this makes it possible to inspect (and rebuild) an
+# existing image later.
+mkdir -p /usr/share/spacium
+rpm -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort \
+    > /usr/share/spacium/package-versions.txt
+
 # Make Nautilus the default D-Bus file manager.
 # This takes precedence over the conflicting Dux Files registration
 # in /usr/share/dbus-1/services/.
@@ -59,8 +67,6 @@ dnf5 -y copr disable irunatbullets/spacium-extras
 dnf5 -y copr disable duxlabs/dms
 dnf5 -y copr disable duxlabs/dux-repo
 
-systemctl enable podman.socket
-
 systemctl --global enable dms
 
 systemctl disable gdm
@@ -76,13 +82,7 @@ EOF
 mkdir -p /var/lib/greeter
 chown 767:767 /var/lib/greeter
 
-mkdir -p /usr/lib/systemd/user/graphical-session.target.wants
-
-ln -s /usr/lib/systemd/user/spacium.service \
-    /usr/lib/systemd/user/graphical-session.target.wants/spacium.service
-
-ln -s /usr/lib/systemd/user/dsearch.service \
-    /usr/lib/systemd/user/graphical-session.target.wants/dsearch.service
+systemctl --global enable spacium.service dsearch.service
 
 jq \
   --arg name "$FULL_NAME" \

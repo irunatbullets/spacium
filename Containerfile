@@ -1,5 +1,4 @@
 ARG BASE_IMAGE=ghcr.io/ublue-os/bazzite-gnome:stable
-ARG IMAGE_TAG=latest
 
 # Allow build scripts to be referenced without being copied into the final image
 FROM scratch AS buildctx
@@ -7,12 +6,22 @@ COPY build_files /ctx/
 
 FROM ${BASE_IMAGE} AS base
 
+# Re-declared here because ARGs declared before FROM are not visible in a stage.
+ARG IMAGE_TAG=latest
+ARG IMAGE_NAME=spacium
+ARG IMAGE_VARIANT=
+ARG IMAGE_REGISTRY=ghcr.io/irunatbullets
+# Pin the DMS commit so builds are reproducible. Bump this deliberately and
+# re-check that core/internal/config/embedded still has the expected layout.
+ARG DMS_COMMIT=2e04a1ef5beb356046575a76f048642b615d0bee
+
 COPY system_files/etc/ /etc/
 COPY system_files/usr/ /usr/
 
 # Import upstream DMS Niri defaults into skel.
 # This intentionally fails if DMS changes its config layout.
-RUN git clone --depth=1 https://github.com/AvengeMedia/DankMaterialShell.git /tmp/dms && \
+RUN git clone https://github.com/AvengeMedia/DankMaterialShell.git /tmp/dms && \
+    git -C /tmp/dms checkout --detach "${DMS_COMMIT}" && \
     test -f /tmp/dms/core/internal/config/embedded/niri.kdl && \
     install -d /etc/skel/.config/niri/dms && \
     git -C /tmp/dms rev-parse HEAD > /etc/skel/.config/niri/.dms-config-commit && \
