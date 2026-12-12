@@ -47,7 +47,7 @@ jobs:
       - name: Select variants
         id: matrix
         run: |
-          STABLE='{"variant":"","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"},{"variant":"nvidia","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable"},{"variant":"nouveau","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"}'
+          STABLE='{"variant":"","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"},{"variant":"nvidia","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable"},{"variant":"nouveau","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"},{"variant":"nvidia-legacy","base_image":"ghcr.io/ublue-os/bazzite-gnome-nvidia:stable"}'
           EXPERIMENTAL='{"variant":"experimental","base_image":"ghcr.io/ublue-os/bazzite-gnome:stable"}'
 
           # The experimental branch (and PRs to/from it) only ever builds the
