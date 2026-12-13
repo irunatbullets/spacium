@@ -45,6 +45,8 @@ sudo bootc switch ghcr.io/irunatbullets/spacium-nvidia
 sudo bootc switch ghcr.io/irunatbullets/spacium-legacy
 ```
 
+This variant uses NVIDIA's LTS 580 driver, the last proprietary release supporting Maxwell/Pascal/Volta, on Bazzite's legacy image with an LTS kernel.
+
 If you are interested in trying the Linux Nouveau driver instead, just install the regular `spacium` image above.
 
 > [!NOTE]
