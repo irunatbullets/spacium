@@ -45,6 +45,8 @@ sudo bootc switch ghcr.io/irunatbullets/spacium-nvidia
 sudo bootc switch ghcr.io/irunatbullets/spacium-legacy
 ```
 
+If you are interested in trying the Linux Nouveau driver instead, just install the regular `spacium` image above.
+
 > [!NOTE]
 > On Optimus laptops (Intel + NVIDIA), the Intel GPU drives the display.
 > To run a game or app on the NVIDIA GPU, prefix it with `spacium-offload`,
