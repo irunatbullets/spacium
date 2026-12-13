@@ -53,7 +53,8 @@ If you are interested in trying the Linux Nouveau driver instead, just install t
 > On Optimus laptops (Intel + NVIDIA), the Intel GPU drives the display.
 > To run a game or app on the NVIDIA GPU, prefix it with `spacium-offload`,
 > e.g. `spacium-offload steam`, or use `spacium-offload %command%` as the
-> Steam launch option for a game.
+> Steam launch option for a game. It works the same way on the regular
+> `spacium` image with the Nouveau driver.
 
 ### Important note about Niri configuration
 
