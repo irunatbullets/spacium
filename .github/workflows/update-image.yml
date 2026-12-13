@@ -3,7 +3,7 @@ name: Update image
 
 on:
   pull_request:
-    branches: [main, testing, experimental]
+    branches: [main, experimental]
     paths-ignore:
       - "**/README.md"
       - "assets/**"
@@ -14,7 +14,7 @@ on:
     - cron: '05 10 * * *'   # daily check: rebuild only when a base image digest changed
 
   push:
-    branches: [main, testing, experimental]
+    branches: [main, experimental]
     paths-ignore:
       - "**/README.md"
       - "assets/**"
@@ -29,7 +29,7 @@ env:
   IMAGE_LOGO_URL: "https://avatars.githubusercontent.com/u/120078124?s=200&v=4"
   IMAGE_NAME: "${{ github.event.repository.name }}"
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"
-  DEFAULT_TAG: ${{ (github.ref_name == 'main' || github.ref_name == 'experimental') && 'latest' || 'testing' }}
+  DEFAULT_TAG: latest
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

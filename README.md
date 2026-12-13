@@ -67,7 +67,7 @@ Images published from the default branch are signed with Cosign. The public key 
 cosign verify --key cosign.pub ghcr.io/irunatbullets/spacium:latest
 ```
 
-Images built from the `testing` and `experimental` branches are not signed.
+Images built from the `experimental` branch are not signed.
 
 ## Additional applications
 
