@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run a command on the NVIDIA GPU via PRIME render offload.
 # The iGPU stays in charge of the display (niri); the dGPU wakes only
-# for the wrapped command. See docs/legacy-nvidia.md.
+# for the wrapped command.
 exec env \
     __NV_PRIME_RENDER_OFFLOAD=1 \
     __GLX_VENDOR_LIBRARY_NAME=nvidia \

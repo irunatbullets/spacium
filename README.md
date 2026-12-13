@@ -231,8 +231,6 @@ just run-vm-qcow2   # boot the VM
 just build-iso      # installer ISO (disk_config/iso.toml)
 ```
 
-Maintenance notes and known issues live in [docs/README.md](docs/README.md).
-
 ## Credits
 
 - [Bazzite](https://bazzite.gg/)
