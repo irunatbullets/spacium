@@ -69,6 +69,10 @@ dnf5 -y copr disable duxlabs/dux-repo
 
 systemctl --global enable dms
 
+# oo7-daemon ships in the base image but disabled, leaving no Secret
+# Service provider (org.freedesktop.secrets) for apps like Ente Auth.
+systemctl --global enable oo7-daemon.service
+
 systemctl disable gdm
 systemctl enable greetd
 
